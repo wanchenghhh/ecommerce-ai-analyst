@@ -24,9 +24,13 @@ Dify 自带的工作流调试页面适合开发，但不适合直接发给别人
 - 🧪 **演示模式**：未配置 Dify 时自动使用内置示例数据，任何人打开页面都能先体验交互与图表
 - 🔒 **密钥不进浏览器**：`/api/chat` 服务端代理转发 Dify API，支持公开演示体验码、请求校验与长度限制
 
-| 数据分析 + ECharts 图表 | 知识检索与来源 |
-| --- | --- |
-| ![图表](docs/images/chat-chart.png) | ![知识来源](docs/images/knowledge-sources.png) |
+### 📊 数据分析 + ECharts 图表
+
+![对话式数据分析：经营结论 + 多色 ECharts 环形图](docs/images/chat-chart.png)
+
+### 📚 知识检索与来源
+
+![商品知识问答：带引用来源与相关度的回答](docs/images/knowledge-sources.png)
 
 > 以上截图来自**演示模式**（内置虚构示例数据），连接真实 Dify 后查询的是你自己的数据库。
 

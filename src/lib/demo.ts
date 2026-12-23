@@ -52,25 +52,42 @@ const TREND_OPTION = {
 
 const CATEGORY_PIE_OPTION = {
   title: { text: '各品类销售额占比' },
-  color: ['#F0562B', '#1F4D3D', '#D9A441', '#4A5D7E', '#B58B72', '#8C8578'],
+  color: ['#F0562B', '#1F4D3D', '#D9A441', '#4A5D7E', '#C97B54', '#16140F'],
   tooltip: { trigger: 'item', formatter: '{b}<br/>销售额 ¥{c}（{d}%）' },
-  legend: { bottom: 0, icon: 'circle', itemWidth: 8, itemHeight: 8, textStyle: { color: '#5E594D' } },
+  legend: {
+    left: 12,
+    top: 'middle',
+    orient: 'vertical',
+    icon: 'roundRect',
+    itemWidth: 10,
+    itemHeight: 10,
+    itemGap: 13,
+    textStyle: { color: '#3B382F', fontSize: 11.5 },
+  },
   series: [
     {
       name: '品类销售额',
       type: 'pie',
-      radius: ['48%', '72%'],
-      center: ['50%', '42%'],
+      radius: ['46%', '78%'],
+      center: ['58%', '50%'],
       avoidLabelOverlap: true,
-      itemStyle: { borderRadius: 8, borderColor: '#fff', borderWidth: 2 },
-      label: { show: false },
-      emphasis: { label: { show: true, fontSize: 15, fontWeight: 600, formatter: '{b}\n{d}%' } },
+      itemStyle: { borderRadius: 8, borderColor: '#FBF9F4', borderWidth: 3 },
+      label: {
+        show: true,
+        formatter: '{b}\n{d}%',
+        color: '#3B382F',
+        fontSize: 11,
+        lineHeight: 15,
+        fontWeight: 600,
+      },
+      labelLine: { length: 10, length2: 10, lineStyle: { color: '#B7AE9E' } },
       data: [
         { value: 198600, name: '面部护理' },
         { value: 142300, name: '彩妆香氛' },
         { value: 98600, name: '个护清洁' },
         { value: 76500, name: '食品保健' },
         { value: 48200, name: '家居日用' },
+        { value: 35800, name: '身体护理' },
       ],
     },
   ],
@@ -152,11 +169,11 @@ ${JSON.stringify(TREND_OPTION, null, 2)}
       { id: 'demo-query', title: '执行数据库查询', type: 'tool' },
       { id: 'demo-chart', title: '生成 ECharts 图表', type: 'tool' },
     ],
-    content: `本季度各品类销售额合计 **¥564,200**，结构如下：
+    content: `本季度各品类销售额合计 **¥600,000**，结构如下：
 
-- **面部护理**以 ¥198,600 排名第一，占比 **35.2%**，是绝对主力品类
-- **彩妆香氛**占比 **25.2%**，位列第二；其中香水类目同比增速最快
-- **个护清洁**与**食品保健**合计贡献 **31.1%**，适合作为凑单与复购引流品类
+- **面部护理**以 ¥198,600 排名第一，占比 **33.1%**，是绝对主力品类
+- **彩妆香氛**占比 **23.7%**，位列第二；其中香水类目同比增速最快
+- **个护清洁**与**食品保健**合计贡献 **29.2%**，适合作为凑单与复购引流品类
 
 **经营建议**：主推资源继续向面部护理倾斜；彩妆香氛可通过小样组合提升连带率，家居日用则适合做会员权益赠品。
 
@@ -201,6 +218,13 @@ ${JSON.stringify(CATEGORY_PIE_OPTION, null, 2)}
         dataset: '商品知识库 · RAGFlow',
         content: 'Q：敏感肌可以用吗？A：可以，配方无香精无酒精，建议首次使用先做耳后测试。',
         score: 0.86,
+      },
+      {
+        id: 'demo-src-5',
+        title: '商品详情页卖点摘录.md',
+        dataset: '商品知识库 · RAGFlow',
+        content: '修护精华 30ml：5% 泛醇 + 积雪草提取物，舒缓修护屏障；无香精无酒精；建议早晚各一次。',
+        score: 0.81,
       },
     ],
   },

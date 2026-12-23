@@ -41,11 +41,46 @@ export default function ChartBlock({ spec }: Props) {
   const chartRef = useRef<EChartsInstance | null>(null);
   const [showJson, setShowJson] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [compact, setCompact] = useState(false);
+
+  // 窄屏下的饼图：图例移到底部、隐藏外侧标签，避免标签与图例挤在一起
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 640px)');
+    const update = (): void => setCompact(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
 
   // 标题已经在卡片头部展示，画布内不再重复绘制；下载图片时再临时把标题加回去
   const option = useMemo(() => {
     const rest: Record<string, unknown> = { ...spec.option };
     delete rest.title;
+
+    if (spec.type === 'pie' && compact) {
+      const legend = rest.legend;
+      rest.legend = {
+        ...(legend && typeof legend === 'object' ? (legend as Record<string, unknown>) : {}),
+        orient: 'horizontal',
+        left: 'center',
+        top: 'auto',
+        bottom: 2,
+        itemGap: 8,
+        itemWidth: 8,
+        itemHeight: 8,
+        textStyle: { color: '#3B382F', fontSize: 10 },
+      };
+      if (Array.isArray(rest.series)) {
+        rest.series = rest.series.map((item) => ({
+          ...(item && typeof item === 'object' ? (item as Record<string, unknown>) : {}),
+          center: ['50%', '42%'],
+          radius: ['34%', '56%'],
+          label: { show: false },
+          labelLine: { show: false },
+        }));
+      }
+    }
+
     return {
       color: PALETTE,
       animationDuration: 700,
@@ -57,7 +92,7 @@ export default function ChartBlock({ spec }: Props) {
       },
       ...rest,
     } as EChartsOption;
-  }, [spec.option]);
+  }, [spec.option, spec.type, compact]);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -134,7 +169,7 @@ export default function ChartBlock({ spec }: Props) {
           </button>
         </div>
       </div>
-      <div ref={containerRef} className="chart-canvas" />
+      <div ref={containerRef} className={`chart-canvas${spec.type === 'pie' ? ' is-pie' : ''}`} />
       {showJson && (
         <div className="chart-json">
           <div className="chart-json-head">
