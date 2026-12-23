@@ -1,13 +1,12 @@
 # 电商 AI 智能分析师 · Analytics Copilot
 
 > 用自然语言问电商数据，自动返回 **SQL 查询结果 + 可交互 ECharts 图表 + 经营结论**；商品知识类问题由 **RAG** 检索回答。
-> 编排层用 **Dify 工作流**，知识层可接 **RAGFlow**，前端是一个可一键部署到 **Vercel** 的对话式分析工作台。
+> 编排层用 **Dify 工作流**，知识层可接 **RAGFlow**，前端是一个可在本地直接运行的对话式分析工作台。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-3557F6.svg)](./LICENSE)
 ![React](https://img.shields.io/badge/React-18-149ECA.svg)
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF.svg)
 ![Dify](https://img.shields.io/badge/Dify-Chatflow-1C64F2.svg)
-![Vercel](https://img.shields.io/badge/Deploy-Vercel-000000.svg)
 
 ![首页](docs/images/home.png)
 
@@ -145,51 +144,16 @@ npm run dev
 
 完整步骤见 [`ragflow/README.md`](./ragflow/README.md)。
 
-## ☁️ 发布到 Vercel（公开在线体验）
-
-> **关键前提**：Vercel 的函数运行在云端，访问不到你电脑的 `127.0.0.1`。需要先给本地 Dify 一个公网 HTTPS 地址（内网穿透或云服务器部署）。
-
-1. **把本地 Dify 暴露到公网**（临时演示最快）：
-
-   ```bash
-   cloudflared tunnel --url http://localhost:80
-   # 得到 https://xxxx.trycloudflare.com
-   ```
-
-2. **推送到 GitHub**（见下方「发布到 GitHub」）。
-3. 打开 <https://vercel.com/new> 导入仓库（自动识别 Vite），添加环境变量：
-
-   | 变量 | 值 | 必填 |
-   | --- | --- | --- |
-   | `DIFY_API_BASE` | `https://xxxx.trycloudflare.com/v1` | ✅ |
-   | `DIFY_API_KEY` | `app-xxxxxxxx` | ✅ |
-   | `DEMO_ACCESS_CODE` | 自定的体验码，可留空 | 推荐 |
-   | `APP_NAME` | `电商 AI 智能分析师` | 可选 |
-   | `VITE_REPO_URL` | 你的 GitHub 仓库链接 | 可选 |
-
-4. 点击 **Deploy**。访问 `https://<你的项目>.vercel.app` 即可分享给朋友体验。
-5. 修改环境变量或隧道地址后，需要在 Vercel 中 **Redeploy** 才会生效。
-
-更详细的隧道方案对比、安全清单、排障表见 [`docs/DEPLOY.md`](./docs/DEPLOY.md)。
-
-### 公开演示安全提示
-
-- 设置 `DEMO_ACCESS_CODE`，避免链接被转发后无限刷模型额度；这属于轻量门槛，不是强认证。
-- 数据库账号只授予 **只读（SELECT）** 权限；演示用 Dify API Key 单独创建，便于随时吊销。
-- 临时 Quick Tunnel 用完及时关闭；长期运行建议把 Dify 部署到云服务器并使用固定域名。
-- `.env.local`、数据库密码、Dify Key 永不入仓；导出的工作流 YAML 已用占位符脱敏。
-
 ## 🗂 项目结构
 
 ```text
 ecommerce-ai-analyst/
-├─ api/                  # Vercel Edge Functions：/api/chat、/api/config
+├─ api/                  # 服务端代理函数：/api/chat、/api/config、/api/verify
 ├─ shared/proxy.ts       # 代理核心（鉴权、体验码、SSE 透传、错误映射）
 ├─ src/                  # React 前端（组件、SSE 解析、图表提取、演示模式）
 ├─ dify/                 # 脱敏工作流 YAML + 导入说明
 ├─ ragflow/              # RAGFlow 接入指南 + Dify 外部知识库适配器
 ├─ docs/                 # 架构、部署、截图
-├─ vercel.json
 └─ .env.example
 ```
 
