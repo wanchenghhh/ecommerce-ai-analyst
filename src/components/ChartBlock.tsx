@@ -26,7 +26,9 @@ echarts.use([
   CanvasRenderer,
 ]);
 
-const PALETTE = ['#3557F6', '#12B981', '#F59E0B', '#8B5CF6', '#EC4899', '#0EA5E9', '#64748B'];
+const PALETTE = ['#F0562B', '#1F4D3D', '#D9A441', '#4A5D7E', '#B58B72', '#8C8578', '#16140F'];
+const PAPER = '#FBF9F4';
+const INK = '#16140F';
 
 interface Props {
   spec: ChartSpec;
@@ -49,8 +51,9 @@ export default function ChartBlock({ spec }: Props) {
       animationDuration: 700,
       animationEasing: 'cubicOut' as const,
       textStyle: {
+        color: INK,
         fontFamily:
-          'Inter, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC", sans-serif',
+          'Manrope, "Noto Sans SC", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif',
       },
       ...rest,
     } as EChartsOption;
@@ -84,10 +87,15 @@ export default function ChartBlock({ spec }: Props) {
         text: spec.title,
         left: 12,
         top: 8,
-        textStyle: { fontSize: 14, fontWeight: 600, color: '#11151C' },
+        textStyle: {
+          fontSize: 14,
+          fontWeight: 600,
+          color: INK,
+          fontFamily: 'Manrope, "Noto Sans SC", "PingFang SC", sans-serif',
+        },
       } as const);
     chart.setOption({ ...option, title: titleOption, animation: false }, true);
-    const url = chart.getDataURL({ type: 'png', pixelRatio: 2, backgroundColor: '#ffffff' });
+    const url = chart.getDataURL({ type: 'png', pixelRatio: 2, backgroundColor: PAPER });
     chart.setOption(option, true);
     const link = document.createElement('a');
     link.href = url;
@@ -130,7 +138,7 @@ export default function ChartBlock({ spec }: Props) {
       {showJson && (
         <div className="chart-json">
           <div className="chart-json-head">
-            <span>ECharts Option</span>
+            <span>ECHARTS OPTION</span>
             <button type="button" className="text-btn" onClick={handleCopyJson}>
               {copied ? <Check size={13} /> : <Download size={13} />}
               {copied ? '已复制' : '复制 JSON'}

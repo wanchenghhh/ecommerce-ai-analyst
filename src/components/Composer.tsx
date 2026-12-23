@@ -49,6 +49,10 @@ export default function Composer({
   return (
     <div className="composer-wrap">
       <div className={`composer ${streaming ? 'is-streaming' : ''}`}>
+        <div className="composer-kicker">
+          <span className="composer-kicker-mark" />
+          <span>ASK THE ANALYST</span>
+        </div>
         <textarea
           ref={textareaRef}
           rows={1}
@@ -60,28 +64,38 @@ export default function Composer({
           disabled={disabled}
           aria-label="输入你的问题"
         />
-        <div className="composer-actions">
-          {nearLimit && (
-            <span className={`composer-count ${value.length > maxLength ? 'is-over' : ''}`}>
-              {value.length}/{maxLength}
-            </span>
-          )}
-          {streaming ? (
-            <button type="button" className="send-btn is-stop" onClick={onStop} title="停止生成">
-              <Square size={14} fill="currentColor" />
-            </button>
-          ) : (
-            <button type="button" className="send-btn" onClick={submit} disabled={!canSend} title="发送">
-              <ArrowUp size={18} strokeWidth={2.4} />
-            </button>
-          )}
+        <div className="composer-bar">
+          <span className="composer-keys">
+            <kbd>Enter</kbd> 发送 <span className="composer-sep">/</span> <kbd>Shift</kbd> +{' '}
+            <kbd>Enter</kbd> 换行
+          </span>
+          <div className="composer-actions">
+            {nearLimit && (
+              <span className={`composer-count ${value.length > maxLength ? 'is-over' : ''}`}>
+                {value.length}/{maxLength}
+              </span>
+            )}
+            {streaming ? (
+              <button type="button" className="send-btn is-stop" onClick={onStop} title="停止生成">
+                <Square size={13} fill="currentColor" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="send-btn"
+                onClick={submit}
+                disabled={!canSend}
+                title="发送"
+              >
+                <ArrowUp size={18} strokeWidth={2.4} />
+              </button>
+            )}
+          </div>
         </div>
       </div>
-      <div className="composer-hint">
-        <span>
-          <kbd>Enter</kbd> 发送 · <kbd>Shift</kbd> + <kbd>Enter</kbd> 换行
-        </span>
-        <span className="composer-disclaimer">AI 生成内容仅供参考，请结合业务数据核对</span>
+      <div className="composer-foot">
+        <span>析数 · E-COMMERCE ANALYST</span>
+        <span>AI 生成内容仅供参考，请结合业务数据核对</span>
       </div>
     </div>
   );

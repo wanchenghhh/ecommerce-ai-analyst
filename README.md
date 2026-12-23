@@ -31,26 +31,73 @@ Dify 自带的工作流调试页面适合开发，但不适合直接发给别人
 
 > 以上截图来自**演示模式**（内置虚构示例数据），连接真实 Dify 后查询的是你自己的数据库。
 
-## 🧠 系统架构
+## 🧭 项目思路：一张图看懂完整链路
+
+这个项目的核心思路是：**前端只负责体验，Dify 负责编排，代理层负责安全，数据库 / 知识库负责提供事实**。用户只输入一句自然语言，剩下的事情由下面这条链路自动完成：
 
 ```mermaid
-flowchart LR
-    U["浏览器<br/>React + ECharts"] -->|"POST /api/chat（SSE）"| P["同源代理<br/>Vercel Edge / Vite 中间件"]
-    P -->|"Bearer API Key<br/>/v1/chat-messages"| D["Dify 工作流"]
+flowchart TD
+    Q(["① 用户提问<br/>近 7 天销售额趋势怎么样？"]) --> FE
 
-    subgraph Dify 工作流
-        I["意图识别"] --> B{"路由"}
-        B -->|"经营数据"| S["Text-to-SQL"]
-        S --> DB[("MySQL 电商库")]
-        S --> C["ECharts 图表生成"]
-        B -->|"商品知识"| K["知识检索"]
-        B -->|"其他"| L["LLM 直接回答"]
-    end
+    FE["② 前端工作台 · React + Vite<br/>对话界面 · 示例问题 · 多轮会话 · 本地历史"]
+    FE -->|"POST /api/chat"| AUTH{"③ 同源代理校验<br/>体验码 · 方法 · 长度"}
+    AUTH -->|"不通过"| REJECT["返回 401 / 400"]
+    AUTH -->|"通过"| PROXY["注入 DIFY_API_KEY<br/>转发 /v1/chat-messages · SSE 透传"]
 
-    K -.->|"外部知识库 API / 适配器"| R["RAGFlow 知识库"]
+    PROXY -->|"SSE 请求"| INTENT["④ Dify 工作流：用户意图分析 · LLM<br/>输出 JSON 并解析"]
+    INTENT --> ROUTER{"问题类型？"}
+
+    ROUTER -->|"经营数据"| SCHEMA["读取数据库结构<br/>列出所有表 → 表名与注释<br/>遍历每张表：查字段 + 查样例数据<br/>汇总为多表语义描述"]
+    SCHEMA --> GENSQL["根据问题 + 表结构生成并提取 SQL · LLM"]
+    GENSQL --> DB[("MySQL 电商库<br/>只读账号")]
+    DB --> POLISH["查询结果润色 · LLM"]
+    POLISH --> NEED{"是否需要图表？"}
+
+    NEED -->|"否"| ANSWER["Answer 节点<br/>流式输出回答"]
+    NEED -->|"是"| ANALYZE["分析图表语义<br/>类型 · 标题 · X 轴 · Y 轴"]
+    ANALYZE --> CTYPE{"图表类型"}
+    CTYPE -->|"趋势"| LINE["折线图 option"]
+    CTYPE -->|"对比"| BAR["柱状图 option"]
+    CTYPE -->|"占比"| PIE["饼图 option"]
+    LINE --> MERGE["整合为 ECharts option JSON"]
+    BAR --> MERGE
+    PIE --> MERGE
+    MERGE --> ANSWER
+
+    ROUTER -->|"商品知识"| RAG["知识检索"]
+    RAG -.->|"外部知识库 API / 适配器"| RF["RAGFlow 知识库<br/>或 Dify 内置知识库"]
+    RF -.-> RAG
+    RAG --> KB["LLM 基于检索片段作答<br/>附带引用来源"]
+    KB --> ANSWER
+
+    ROUTER -->|"其他"| CHAT["LLM 直接回复"]
+    CHAT --> ANSWER
+
+    ANSWER -->|"Dify SSE 事件流：node_started / message / message_end"| RENDER["⑤ 前端流式渲染<br/>清洗推理段 · Markdown 排版<br/>实时点亮工作流步骤 · 展示知识来源"]
+    RENDER --> CHART["提取 ECharts option JSON<br/>渲染交互图表 · 下载 PNG"]
+    RENDER --> CONV["保存 conversation_id<br/>下一轮追问自动带回"]
+
+    classDef front fill:#fdf3ee,stroke:#f0562b,color:#1a1a18;
+    classDef proxy fill:#eef1f6,stroke:#4a5d7e,color:#1a1a18;
+    classDef data fill:#eef5f1,stroke:#1f4d3d,color:#1a1a18;
+    classDef answer fill:#fff6e5,stroke:#d9a441,color:#1a1a18;
+    class FE,RENDER,CHART,CONV front;
+    class AUTH,REJECT,PROXY proxy;
+    class DB,RF data;
+    class ANSWER answer;
 ```
 
-更详细的请求时序与模块职责见 [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md)。
+按编号读这张图就够了：
+
+1. **前端工作台**：把「一句问题」提交给同源代理，并实时消费返回的 SSE 事件——文本逐字出现、工作流步骤逐个点亮、图表和来源在最后补齐。
+2. **同源代理**：API Key 只存在服务端；它校验体验码和请求长度，把请求转发给 Dify，再把 SSE 原样流式透传回浏览器，同时解决浏览器跨域问题。
+3. **Dify 工作流**：先用 LLM 判断意图并路由到三条支线：
+   - **经营数据**：自动读取库表结构 → 生成 SQL → 查询 MySQL → 润色结果 → 判断并生成折线 / 柱状 / 饼图 option JSON，把「图表配置」作为文本拼进回答；
+   - **商品知识**：调用知识检索（可接 RAGFlow 或 Dify 内置知识库），基于检索片段作答并返回引用来源；
+   - **其他**：由 LLM 直接回复。
+4. **回到前端**：清洗推理段、按 Markdown 排版，并从文本里提取 ECharts option JSON 渲染成真正的交互图表；`conversation_id` 随下一轮请求带回，实现多轮追问。
+
+更详细的模块职责与请求时序见 [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md)。
 
 ## 🚀 快速开始（本地）
 
@@ -67,7 +114,7 @@ flowchart LR
 ### 2. 配置并启动前端
 
 ```bash
-git clone https://github.com/your-github/ecommerce-ai-analyst.git
+git clone https://github.com/wanchenghhh/ecommerce-ai-analyst.git
 cd ecommerce-ai-analyst
 npm install
 cp .env.example .env.local
@@ -163,18 +210,20 @@ npm run typecheck  # 仅 TypeScript 类型检查
 - [ ] 会话导出为 Markdown / 报告图片
 - [ ] 可选的登录态（Supabase / Clerk）与用户级会话云同步
 
-## 🤝 发布到 GitHub
+## 🤝 关于仓库
+
+本项目已开源在 <https://github.com/wanchenghhh/ecommerce-ai-analyst>。欢迎 Issue / PR；如果你 fork 了本项目，可以按下面的方式克隆并推送自己的改动：
 
 ```bash
-git init
+git clone https://github.com/wanchenghhh/ecommerce-ai-analyst.git
+cd ecommerce-ai-analyst
+# 修改后提交
 git add .
-git commit -m "feat: ecommerce AI analyst with Dify workflow and Vercel frontend"
-git branch -M main
-git remote add origin https://github.com/<你的用户名>/ecommerce-ai-analyst.git
-git push -u origin main
+git commit -m "feat: my change"
+git push
 ```
 
-推送后记得把 `src/lib/links.ts` 中的默认仓库地址、README 中的 `your-github` 替换成你的 GitHub 用户名（或在 Vercel 设置 `VITE_REPO_URL`）。
+> 如果你 fork 了本项目，请同步修改 `src/lib/links.ts` 中的默认仓库地址，或在构建时通过 `VITE_REPO_URL` 覆盖。
 
 ## 📄 License
 

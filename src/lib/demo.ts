@@ -8,21 +8,21 @@ import type { DifyHandlers } from './dify';
 
 const TREND_OPTION = {
   title: { text: '近 7 天销售额趋势' },
-  color: ['#3557F6'],
+  color: ['#F0562B'],
   tooltip: { trigger: 'axis', valueFormatter: '¥{c}' },
   grid: { left: 12, right: 16, top: 24, bottom: 8, containLabel: true },
   xAxis: {
     type: 'category',
     boundaryGap: false,
     data: ['03-17', '03-18', '03-19', '03-20', '03-21', '03-22', '03-23'],
-    axisLine: { lineStyle: { color: '#D8D6CE' } },
+    axisLine: { lineStyle: { color: '#D9D2C3' } },
     axisTick: { show: false },
-    axisLabel: { color: '#6B7280' },
+    axisLabel: { color: '#8C8578' },
   },
   yAxis: {
     type: 'value',
-    splitLine: { lineStyle: { color: '#EEEDE8', type: 'dashed' } },
-    axisLabel: { color: '#6B7280', formatter: '¥{value}' },
+    splitLine: { lineStyle: { color: '#E8E2D5', type: 'dashed' } },
+    axisLabel: { color: '#8C8578', formatter: '¥{value}' },
   },
   series: [
     {
@@ -41,8 +41,8 @@ const TREND_OPTION = {
           x2: 0,
           y2: 1,
           colorStops: [
-            { offset: 0, color: 'rgba(53,87,246,0.24)' },
-            { offset: 1, color: 'rgba(53,87,246,0.02)' },
+            { offset: 0, color: 'rgba(240,86,43,0.22)' },
+            { offset: 1, color: 'rgba(240,86,43,0.02)' },
           ],
         },
       },
@@ -52,9 +52,9 @@ const TREND_OPTION = {
 
 const CATEGORY_PIE_OPTION = {
   title: { text: '各品类销售额占比' },
-  color: ['#3557F6', '#12B981', '#F59E0B', '#8B5CF6', '#EC4899', '#0EA5E9'],
+  color: ['#F0562B', '#1F4D3D', '#D9A441', '#4A5D7E', '#B58B72', '#8C8578'],
   tooltip: { trigger: 'item', formatter: '{b}<br/>销售额 ¥{c}（{d}%）' },
-  legend: { bottom: 0, icon: 'circle', itemWidth: 8, itemHeight: 8, textStyle: { color: '#4B5563' } },
+  legend: { bottom: 0, icon: 'circle', itemWidth: 8, itemHeight: 8, textStyle: { color: '#5E594D' } },
   series: [
     {
       name: '品类销售额',
@@ -78,13 +78,13 @@ const CATEGORY_PIE_OPTION = {
 
 const RANKING_BAR_OPTION = {
   title: { text: '商品销售额 Top 6' },
-  color: ['#3557F6'],
+  color: ['#F0562B'],
   tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: '¥{c}' },
   grid: { left: 12, right: 32, top: 16, bottom: 8, containLabel: true },
   xAxis: {
     type: 'value',
-    splitLine: { lineStyle: { color: '#EEEDE8', type: 'dashed' } },
-    axisLabel: { color: '#6B7280', formatter: '¥{value}' },
+    splitLine: { lineStyle: { color: '#E8E2D5', type: 'dashed' } },
+    axisLabel: { color: '#8C8578', formatter: '¥{value}' },
   },
   yAxis: {
     type: 'category',
@@ -92,7 +92,7 @@ const RANKING_BAR_OPTION = {
     data: ['修护精华 30ml', '玻尿酸面膜 10片', '氨基酸洁面 120g', '持妆粉底液', '防晒乳 SPF50+', '香氛护手霜'],
     axisLine: { show: false },
     axisTick: { show: false },
-    axisLabel: { color: '#374151' },
+    axisLabel: { color: '#3B382F' },
   },
   series: [
     {

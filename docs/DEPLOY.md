@@ -103,7 +103,7 @@ DIFY_API_BASE=https://dify.your-domain.com/v1
    | `DIFY_API_KEY` | `app-xxxxxxxx` | Dify 应用密钥 |
    | `DEMO_ACCESS_CODE` | `my-demo-2026` | 可选。公开演示体验码；不设置则任何访问者都可以直接调用 |
    | `APP_NAME` | `电商 AI 智能分析师` | 可选，页面展示名称 |
-   | `VITE_REPO_URL` | `https://github.com/你的用户名/ecommerce-ai-analyst` | 可选，页面内 GitHub 链接（构建时注入，修改后需 Redeploy） |
+   | `VITE_REPO_URL` | `https://github.com/wanchenghhh/ecommerce-ai-analyst` | 可选，页面内 GitHub 链接（构建时注入，修改后需 Redeploy） |
 
 5. 点击 **Deploy**，等待构建完成即可获得 `https://<project>.vercel.app`。
 

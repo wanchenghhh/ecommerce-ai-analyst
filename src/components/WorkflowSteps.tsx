@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronDown, CircleAlert, LoaderCircle, Sparkles } from 'lucide-react';
+import { Check, ChevronDown, CircleAlert, LoaderCircle } from 'lucide-react';
 import type { WorkflowStep } from '../lib/types';
 
 interface Props {
@@ -25,15 +25,8 @@ export default function WorkflowSteps({ steps, streaming }: Props) {
   return (
     <div className="steps">
       <button type="button" className="steps-summary" onClick={() => setOpen((value) => !value)}>
-        <span className="steps-summary-icon">
-          {streaming ? (
-            <LoaderCircle size={14} className="spin" />
-          ) : hasError ? (
-            <CircleAlert size={14} />
-          ) : (
-            <Sparkles size={14} />
-          )}
-        </span>
+        <span className={`steps-dot ${streaming ? 'is-live' : hasError ? 'is-error' : 'is-done'}`} />
+        <span className="steps-label">PIPELINE</span>
         <span className="steps-summary-text">
           {streaming
             ? running
@@ -41,22 +34,25 @@ export default function WorkflowSteps({ steps, streaming }: Props) {
               : '正在调度工作流…'
             : `已完成 ${doneCount} 步分析`}
         </span>
-        <ChevronDown size={14} className={`steps-chevron ${open ? 'is-open' : ''}`} />
+        <span className="steps-toggle">
+          {open ? '收起' : '详情'}
+          <ChevronDown size={13} className={`steps-chevron ${open ? 'is-open' : ''}`} />
+        </span>
       </button>
       {open && (
         <ol className="steps-list">
           {steps.map((step, index) => (
             <li key={step.id} className={`step-item is-${step.status}`}>
-              <span className="step-dot">
+              <span className="step-index">{String(index + 1).padStart(2, '0')}</span>
+              <span className="step-marker">
                 {step.status === 'running' ? (
-                  <LoaderCircle size={12} className="spin" />
+                  <LoaderCircle size={13} className="spin" />
                 ) : step.status === 'done' ? (
-                  <span className="step-dot-done" />
+                  <Check size={12} />
                 ) : (
                   <CircleAlert size={12} />
                 )}
               </span>
-              <span className="step-index">{String(index + 1).padStart(2, '0')}</span>
               <span className="step-title">{step.title}</span>
               {step.status === 'running' && <span className="step-tag">运行中</span>}
               {step.status === 'error' && <span className="step-tag is-error">失败</span>}

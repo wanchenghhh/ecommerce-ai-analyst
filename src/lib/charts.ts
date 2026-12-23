@@ -88,7 +88,37 @@ function findJsonSpans(text: string): Array<{ start: number; end: number; raw: s
   return spans;
 }
 
+/**
+ * 去掉部分推理模型（如 qwen 思考模式）在正文中输出的  推理内容。
+ * 流式阶段可能只有未闭合的  标签，一并隐藏，避免原始标签闪现。
+ */
+export function stripReasoning(text: string): string {
+  const OPEN = String.fromCharCode(60) + 'think' + String.fromCharCode(62);
+  const CLOSE = String.fromCharCode(60) + '/think' + String.fromCharCode(62);
+  let out = text;
+  // 成对去掉推理段落；流式阶段尚未闭合时，从开标签处截断
+  for (;;) {
+    const s = out.indexOf(OPEN);
+    if (s === -1) break;
+    const e = out.indexOf(CLOSE, s + OPEN.length);
+    if (e === -1) {
+      out = out.slice(0, s);
+      break;
+    }
+    out = out.slice(0, s) + out.slice(e + CLOSE.length);
+  }
+  // 流式输出中刚出现的半个标签（如 "<thi"、"</thi"），暂不显示
+  const lt = out.lastIndexOf(String.fromCharCode(60));
+  if (lt !== -1) {
+    const tail = out.slice(lt);
+    if (OPEN.startsWith(tail) || CLOSE.startsWith(tail)) out = out.slice(0, lt);
+  }
+  return out.replace(/^\s+/, '');
+}
+
 export function extractCharts(content: string): { charts: ChartSpec[]; cleanText: string } {
+  content = stripReasoning(content);
+
   const charts: ChartSpec[] = [];
   const removal: Array<[number, number]> = [];
   let counter = 0;

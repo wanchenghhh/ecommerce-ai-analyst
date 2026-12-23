@@ -13,6 +13,13 @@ interface Props {
   onRetry?: () => void;
 }
 
+function formatClock(timestamp: number): string {
+  return new Date(timestamp).toLocaleTimeString('zh-CN', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
 export default function MessageBubble({ message, onRetry }: Props) {
   const [copied, setCopied] = useState(false);
   const streaming = message.status === 'streaming';
@@ -22,6 +29,10 @@ export default function MessageBubble({ message, onRetry }: Props) {
   if (message.role === 'user') {
     return (
       <div className="msg msg-user">
+        <div className="msg-user-label">
+          <span>你的提问</span>
+          <span className="msg-user-clock">{formatClock(message.createdAt)}</span>
+        </div>
         <div className="msg-user-bubble">{message.content}</div>
       </div>
     );
@@ -39,18 +50,29 @@ export default function MessageBubble({ message, onRetry }: Props) {
 
   return (
     <div className="msg msg-assistant">
-      <div className="msg-avatar" aria-hidden="true">
-        <svg viewBox="0 0 32 32" width="17" height="17" fill="none">
-          <rect x="5" y="16" width="5" height="11" rx="2" fill="currentColor" opacity="0.62" />
-          <rect x="13.5" y="10" width="5" height="17" rx="2" fill="currentColor" />
-          <rect x="22" y="5" width="5" height="22" rx="2" fill="currentColor" opacity="0.86" />
+      <span className="msg-avatar" aria-hidden="true">
+        <svg viewBox="0 0 36 36" width="34" height="34" fill="none">
+          <rect x="1" y="1" width="34" height="34" rx="9" fill="#16140F" />
+          <path
+            d="M10.5 25v-7M16.5 25V11M22.5 25v-9.5M28.5 25V7.5"
+            stroke="#F0562B"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+          />
         </svg>
-      </div>
+      </span>
       <div className="msg-assistant-body">
         <div className="msg-meta">
           <span className="msg-author">智能分析师</span>
+          <span className="msg-author-en">ANALYST</span>
           {message.mode === 'demo' && <span className="tag tag-demo">演示数据</span>}
-          {streaming && <span className="msg-live">生成中</span>}
+          {streaming && (
+            <span className="msg-live">
+              <span className="msg-live-dot" />
+              生成中
+            </span>
+          )}
+          <span className="msg-clock">{formatClock(message.createdAt)}</span>
         </div>
 
         {message.steps && message.steps.length > 0 && (
@@ -82,9 +104,7 @@ export default function MessageBubble({ message, onRetry }: Props) {
           </div>
         )}
 
-        {message.status === 'stopped' && !cleanText && (
-          <p className="msg-note">已停止生成</p>
-        )}
+        {message.status === 'stopped' && !cleanText && <p className="msg-note">已停止生成</p>}
 
         {message.error && (
           <div className="msg-error">
@@ -105,19 +125,28 @@ export default function MessageBubble({ message, onRetry }: Props) {
           <details className="sources">
             <summary>
               <BookOpen size={14} />
-              知识来源 · {message.sources.length} 条
+              <span>知识来源</span>
+              <span className="sources-en">SOURCES</span>
+              <span className="sources-count">
+                {String(message.sources.length).padStart(2, '0')}
+              </span>
             </summary>
             <div className="sources-list">
-              {message.sources.map((source) => (
+              {message.sources.map((source, index) => (
                 <div key={source.id} className="source-card">
-                  <div className="source-head">
-                    <span className="source-title">{source.title}</span>
-                    {typeof source.score === 'number' && (
-                      <span className="source-score">相关度 {(source.score * 100).toFixed(0)}%</span>
-                    )}
+                  <span className="source-index">{String(index + 1).padStart(2, '0')}</span>
+                  <div className="source-main">
+                    <div className="source-head">
+                      <span className="source-title">{source.title}</span>
+                      {typeof source.score === 'number' && (
+                        <span className="source-score">
+                          相关度 {(source.score * 100).toFixed(0)}%
+                        </span>
+                      )}
+                    </div>
+                    <div className="source-dataset">{source.dataset}</div>
+                    {source.content && <p className="source-content">{source.content}</p>}
                   </div>
-                  <div className="source-dataset">{source.dataset}</div>
-                  {source.content && <p className="source-content">{source.content}</p>}
                 </div>
               ))}
             </div>

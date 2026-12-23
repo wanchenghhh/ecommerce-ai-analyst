@@ -1,4 +1,4 @@
-import { Github, MessageSquare, Plus, ShieldCheck, Sparkles, Trash2, X } from 'lucide-react';
+import { Github, Plus, ShieldCheck, Sparkles, Trash2, X } from 'lucide-react';
 import type { Conversation } from '../lib/types';
 import { REPO_URL } from '../lib/links';
 
@@ -28,7 +28,7 @@ function formatTime(timestamp: number): string {
   if (sameDay) {
     return date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
   }
-  return `${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  return `${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`;
 }
 
 export default function Sidebar({
@@ -48,16 +48,20 @@ export default function Sidebar({
       {open && <div className="sidebar-backdrop" onClick={onClose} />}
       <aside className={`sidebar ${open ? 'is-open' : ''}`}>
         <div className="brand">
-          <div className="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 32 32" width="20" height="20" fill="none">
-              <rect x="4" y="16" width="5" height="11" rx="2" fill="currentColor" opacity="0.55" />
-              <rect x="13" y="10" width="5" height="17" rx="2" fill="currentColor" />
-              <rect x="22" y="4" width="5" height="23" rx="2" fill="currentColor" opacity="0.8" />
+          <span className="brand-glyph" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="34" height="34" fill="none">
+              <rect x="1" y="1" width="34" height="34" rx="9" fill="#F0562B" />
+              <path
+                d="M10.5 25v-7M16.5 25V11M22.5 25v-9.5M28.5 25V7.5"
+                stroke="#16140F"
+                strokeWidth="2.6"
+                strokeLinecap="round"
+              />
             </svg>
-          </div>
+          </span>
           <div className="brand-text">
-            <span className="brand-name">析数 Copilot</span>
-            <span className="brand-sub">E-commerce AI Analyst</span>
+            <span className="brand-name">析数</span>
+            <span className="brand-sub">ANALYTICS DESK</span>
           </div>
           <button type="button" className="sidebar-close" onClick={onClose} aria-label="关闭侧边栏">
             <X size={18} />
@@ -65,30 +69,38 @@ export default function Sidebar({
         </div>
 
         <button type="button" className="new-chat" onClick={onNew}>
-          <Plus size={16} />
-          新建对话
+          <span className="new-chat-main">
+            <Plus size={16} strokeWidth={2.4} />
+            新的提问
+          </span>
+          <span className="new-chat-hint">NEW</span>
         </button>
 
-        <div className="history-label">
-          <span>最近对话</span>
-          <span className="history-count">{conversations.length}</span>
+        <div className="history-head">
+          <span>档案 · INQUIRIES</span>
+          <span className="history-count">{String(conversations.length).padStart(2, '0')}</span>
         </div>
 
         <div className="history">
           {conversations.length === 0 && (
             <div className="history-empty">
-              <MessageSquare size={16} />
-              <span>还没有对话，问一个业务问题开始吧</span>
+              <span className="history-empty-mark">—</span>
+              <span>还没有记录。问一个业务问题，这里会保存你的每一次分析。</span>
             </div>
           )}
-          {conversations.map((conv) => (
+          {conversations.map((conv, index) => (
             <div
               key={conv.id}
               className={`history-item ${conv.id === activeId ? 'is-active' : ''}`}
             >
               <button type="button" className="history-main" onClick={() => onSelect(conv.id)}>
-                <span className="history-title">{conv.title}</span>
-                <span className="history-time">{formatTime(conv.updatedAt)}</span>
+                <span className="history-index">
+                  {String(conversations.length - index).padStart(2, '0')}
+                </span>
+                <span className="history-body">
+                  <span className="history-title">{conv.title}</span>
+                  <span className="history-time">{formatTime(conv.updatedAt)}</span>
+                </span>
               </button>
               <button
                 type="button"
@@ -96,7 +108,7 @@ export default function Sidebar({
                 title="删除对话"
                 onClick={() => onDelete(conv.id)}
               >
-                <Trash2 size={14} />
+                <Trash2 size={13} />
               </button>
             </div>
           ))}
@@ -104,10 +116,11 @@ export default function Sidebar({
 
         <div className="sidebar-footer">
           <div className={`status-card is-${mode}`}>
+            <div className="status-kicker">SYSTEM</div>
             <div className="status-row">
-              {mode === 'live' ? <ShieldCheck size={15} /> : <Sparkles size={15} />}
-              <span>{mode === 'live' ? 'Dify 工作流已连接' : '演示模式'}</span>
               <span className={`status-dot ${streaming ? 'is-pulsing' : ''}`} />
+              <span className="status-value">{mode === 'live' ? 'Dify 在线' : '演示模式'}</span>
+              {mode === 'live' ? <ShieldCheck size={14} /> : <Sparkles size={14} />}
             </div>
             <p>
               {mode === 'live'
@@ -116,8 +129,8 @@ export default function Sidebar({
             </p>
           </div>
           <a className="github-link" href={REPO_URL} target="_blank" rel="noreferrer noopener">
-            <Github size={15} />
-            <span>查看源码与部署文档</span>
+            <Github size={14} />
+            <span>源码与部署文档</span>
           </a>
         </div>
       </aside>

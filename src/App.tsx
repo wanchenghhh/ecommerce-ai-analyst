@@ -394,8 +394,8 @@ export default function App() {
             <Menu size={19} />
           </button>
           <div className="topbar-title">
-            <h1>{activeConv ? activeConv.title : '新对话'}</h1>
-            <p>{effectiveConfig.appName}</p>
+            <span className="topbar-crumb">析数 / 档案</span>
+            <h1>{activeConv ? activeConv.title : '新的提问'}</h1>
           </div>
           <div className="topbar-actions">
             {liveAvailable && (
